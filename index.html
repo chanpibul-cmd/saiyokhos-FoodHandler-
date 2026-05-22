@@ -209,16 +209,21 @@
       }
     }
 
-    // ฟังก์ชันสำหรับสกัด URL จาก Google Drive ให้เป็นลิงก์สำหรับแสดงรูปภาพ
+
+// ฟังก์ชันสำหรับสกัด URL จาก Google Drive ให้เป็นลิงก์สำหรับแสดงรูปภาพแบบ Thumbnail
     function getDisplayImageUrl(url) {
       if (!url) return '';
-      const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      
+      // ค้นหา ID ของไฟล์ไม่ว่าลิงก์จะมาในรูปแบบ /file/d/... หรือ ?id=...
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+      
       if (match && match[1]) {
-        return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+        // ใช้ Thumbnail Endpoint ของ Google Drive ซึ่งจะไม่ถูกบล็อก (sz=w800 คือกำหนดความกว้างภาพ)
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
       }
       return url;
     }
-
+    
     function checkExpiryStatus(dateStr) {
       if (!dateStr) return { icon: '', text: '', colorClass: '' };
       let expDate;
